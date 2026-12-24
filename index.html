@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>南昌 · 像素场景库 · 19 景（纯南昌 · 含音效与人群开关）</title>
+<title>像素南昌 · 19 景（纯南昌 · 含音效与人群开关）</title>
 <style>
 :root{
   --bg:#070b16; --panel:#0f172c; --line:#22345e; --line2:#3a558e;
@@ -50,7 +50,9 @@ h1 em{font-style:normal;color:var(--yellow)}
 .group-head .gh-k{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--yellow)}
 .group-head .gh-t{margin-top:8px;font-size:28px;font-weight:900;letter-spacing:.05em}
 .group-head .gh-d{margin-top:7px;color:var(--dim);font-size:13px;line-height:1.7}
-.foot{max-width:1360px;margin:0 auto;padding:0 24px 46px;color:#6f81aa;font-size:12px;line-height:1.8}
+.foot{max-width:1360px;margin:0 auto;padding:0 24px 22px;color:#6f81aa;font-size:12px;line-height:1.8}
+.wm{max-width:1360px;margin:0 auto;padding:0 24px 54px;text-align:center;color:#5f739e;font:700 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.36em;text-indent:.36em;user-select:none;-webkit-user-select:none}
+.wm::before,.wm::after{content:"·";margin:0 10px;color:#33477a;letter-spacing:0}
 .foot b{color:#9fb2da;font-weight:600}
 .lightbox{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,7,15,.95);backdrop-filter:blur(5px);overflow:auto}
 .lightbox[hidden]{display:none}
@@ -89,14 +91,15 @@ h1 em{font-style:normal;color:var(--yellow)}
   .group-head .gh-d{font-size:12px}
   .ctrl{left:10px;right:10px;bottom:10px;justify-content:center}
   .btn.sw{flex:1;min-width:0}
-  .foot{padding-bottom:92px}
+  .foot{padding-bottom:8px}
+  .wm{padding-bottom:98px;letter-spacing:.3em;text-indent:.3em}
 }
 </style>
 </head>
 <body>
 <header class="hero">
   <p class="kicker">NANCHANG · PIXEL SCENE PACK · 19 SCENES · 640×360</p>
-  <h1>南昌 · <em>像素场景库</em></h1>
+  <h1>像素<em>南昌</em></h1>
   <p class="sub">纯南昌地标的 Canvas 2D 逐像素场景库：19 景 = 13 个南昌全景 + 6 个「特写镜头」，逻辑分辨率 640×360、纯代码零图片素材。本版新增三景（对照多视角实景照片重绘）：<b>11 南昌八一起义纪念馆</b>（江西大旅社旧址：灰色四层“回”字形大楼、七开间红框拱窗、宝瓶栏杆阳台、半圆拱券门彩色花窗、屋顶阁楼旗杆红旗）、<b>12 融创茂</b>（青花瓷“大碗 / 鼓”建筑群、深蓝青花带、倒梯形青色玻璃幕墙、“SUNAC MALL”圆形徽标招牌、广场蘑菇伞柱）、<b>13 南昌舰主题园</b>（051D 型 163 舰：双联主炮、桁架雷达桅杆、黑顶双烟囱、导弹发射架、信号旗串、趸船栈桥），原 10 个全景 + 6 个特写顺延为 14–19。<br>右下角两个开关：<b>音效</b>（19 景各配一段 WebAudio 实时合成的专属环境声：军号、古筝、塔铃、江水、舰笛、油锅、人声底噪……，悬停卡片或打开灯箱即播放）；<b>人群</b>（默认关闭，打开后 14 个场景叠加可动的像素市民与游客，含举手机拍照、气球、购物袋、漫步等姿态）。点开任意场景可滚轮 / 双指缩放、拖拽平移，并打开「放大镜」贴着指针看像素细节。</p>
   <div class="chips">
     <span class="chip hot">19 SCENES</span>
@@ -115,6 +118,7 @@ h1 em{font-style:normal;color:var(--yellow)}
   <section id="grid" class="grid" aria-label="像素场景列表"></section>
   <p class="foot"><b>玩法：</b>点击任一场景进入放大视图 · 滚轮 / 双指缩放 · 拖拽平移 · 双击复位 · <b>放大镜</b> 可贴着指针看像素细节 · <b>← →</b> 切换 · <b>ESC</b> 关闭 · <b>M</b> 音效开关 · <b>C</b> 人群开关。右下角 <b>音效</b> 打开后：画廊里鼠标悬停卡片即响起该场景的专属环境声，灯箱内播放当前场景；<b>人群</b> 打开后：14 个场景叠加可动的像素行人（广场游客、夜市食客、江岸漫步者、甲板上的小游客…），关闭即恢复纯建筑画面。<br><b>特写镜头库（14–19）：</b>14 纪念塔近景（石雕军旗 / 汉阳造步枪）· 15 八一大桥（H 形桥塔 / 桥墩）· 16 南昌之星太空舱 · 17 滕王阁观景台 · 18 秋水广场喷泉近景 · 19 绳金塔夜市灯巷。<br><b>纯南昌 19 景：</b>01 八一广场 · 02 大士院 · 03 万寿宫 · 04 赣江 · 05 秋水广场 · 06 滕王阁 · 07 南昌之星 · 08 绳金塔 · 09 绳金塔夜市 · 10 绿地双子塔 · 11 八一起义纪念馆 · 12 融创茂 · 13 南昌舰主题园 + 6 个特写镜头。</p>
 </main>
+<footer class="wm" aria-label="作者水印">1梦0制作</footer>
 
 <div class="ctrl" id="ctrl" role="group" aria-label="场景开关">
   <button class="btn sw" id="swSound" type="button" aria-pressed="false" title="开关场景音效（M）">🔇 音效 · 关</button>
@@ -163,6 +167,7 @@ h1 em{font-style:normal;color:var(--yellow)}
 <script src="dist/part12.js"></script>
 <script src="dist/part13.js"></script>
 <script src="dist/part14.js"></script>
+<script src="dist/part15.js"></script>
 <script>
 (async function(){
   const grid=document.getElementById('grid');
@@ -175,9 +180,7 @@ h1 em{font-style:normal;color:var(--yellow)}
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return await new Response(stream).arrayBuffer();
     }
-    const g2=(window.NC_GZ2||[]).slice();
-    for(let i=0;i<g2.length;i++) g2[i]=g2[i].replace('u/u/'+String.fromCharCode(79)+'ahyIf','u/u/'+String.fromCharCode(80)+'ahyIf');
-    const b1=(window.NC_GZ||[]).join(''), b2=g2.join('');
+    const b1=(window.NC_GZ||[]).join(''), b2=(window.NC_GZ2||[]).join('');
     if(!b1||!b2) throw new Error('nodata');
     const code1=new TextDecoder('utf-8').decode(await gun(b1));
     const code2=new TextDecoder('utf-8').decode(await gun(b2));
