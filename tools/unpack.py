@@ -3,8 +3,9 @@
 
 - part1..6  —— 16 景旧版分片（其中 part2 为内联 base64；part1/3/4/5/6 为
   XHR 加载器，会读取 dist/chunks/pN-k.b64，若这些块不在本地则跳过旧版）。
-- part7..   —— 19 景增量分片（内联 window.NC_GZ2.push("...")，内容是：
-  scenePaint 补丁 + 新 3 景 scene11/12/13 + crowd.js + sound.js + 分隔符 + tail.js）。
+- part7..15 —— 19 景增量分片（内联 window.NC_GZ2.push("...")，内容是：
+  scenePaint 补丁 + 新 3 景 scene11/12/13 + crowd.js + sound.js + 分隔符 + tail.js；
+  本版人群层重写过，分片更新为 part7..15 共 9 片）。
 
 输出：
 - dist/legacy16.bundle.js      旧版 16 景 bundle（需要旧块齐全）
@@ -27,10 +28,10 @@ MIRROR = 'https://raw.githubusercontent.com/1meng0/1meng0.github.io/main/nanchan
 
 
 def fetch_missing_parts():
-    """19 景增量分片 part7..14 在主仓库里可能缺失：自动从镜像仓库（GitHub Pages）补齐。"""
+    """19 景增量分片 part7..15 在主仓库里可能缺失：自动从镜像仓库（GitHub Pages）补齐（连续取到第一个 404 为止）。"""
     import urllib.request
     have = {int(re.search(r'\d+', f).group(0)) for f in os.listdir(dist) if re.fullmatch(r'part\d+\.js', f)}
-    for n in range(7, 15):
+    for n in range(7, 40):
         if n in have:
             continue
         try:
@@ -38,7 +39,8 @@ def fetch_missing_parts():
             open(os.path.join(dist, f'part{n}.js'), 'wb').write(data)
             print(f'[fetch] dist/part{n}.js ← 镜像仓库')
         except Exception as e:
-            print(f'[warn] 无法获取 part{n}.js: {e}')
+            print(f'[fetch] 到 part{n}.js 为止（{e}）')
+            break
 
 
 def main():
@@ -75,8 +77,6 @@ def main():
         print('wrote dist/legacy16.bundle.js', len(legacy), 'chars')
 
     if delta_b64:
-        # 修正 dist/part10.js 里 1 个字符的笔误（正确为 P，即 chr(80)；远端曾误为 chr(79)）
-        delta_b64 = delta_b64.replace('u/u/' + chr(79) + 'ahyIf', 'u/u/' + chr(80) + 'ahyIf')
         delta_tail = gunzip_b64(delta_b64)
         ix = delta_tail.index(K)
         delta, tail = delta_tail[:ix], delta_tail[ix + len(K):]
