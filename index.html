@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南昌 · 像素场景库 · 16 景（纯南昌）</title>
+<style>
+  :root{--bg:#070b16;--panel:#0f172c;--line:#22345e;--line2:#3a558e;--ink:#e9eefc;--dim:#8fa2c8;--yellow:#ffd166;--cyan:#63d6ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 560px at 50% -12%,#1b2c56 0%,transparent 62%),var(--bg);color:var(--ink);font:15px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100%}
+  a{color:var(--cyan)}
+  .hero{max-width:1360px;margin:0 auto;padding:38px 24px 6px}
+  .kicker{font:700 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--yellow);margin:0 0 12px}
+  h1{font-size:clamp(30px,5vw,54px);line-height:1.1;margin:0;letter-spacing:.02em}
+  h1 em{font-style:normal;color:var(--yellow)}
+  .sub{margin:14px 0 0;max-width:980px;color:var(--dim);font-size:14px;line-height:1.8}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;padding:7px 10px;border:2px solid var(--line);color:var(--dim);background:#0c1428}
+  .chip.hot{border-color:#8a6a2a;color:var(--yellow);background:#1c1608}
+  .grid{max-width:1360px;margin:0 auto;padding:22px 24px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .card{appearance:none;border:2px solid var(--line);background:var(--panel);padding:10px;color:inherit;text-align:left;cursor:zoom-in;position:relative;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+  .card:hover{transform:translate(-2px,-2px);border-color:#4f73bd;box-shadow:8px 8px 0 #050913}
+  .card canvas{width:100%;height:auto;aspect-ratio:16/9;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #1a2a4c;background:#050912}
+  .card .tag{position:absolute;left:18px;top:18px;background:rgba(5,9,20,.78);border:1px solid #48608f;color:#dce9ff;font:700 11px/1 ui-monospace,Consolas,monospace;padding:5px 7px;letter-spacing:.1em;z-index:2}
+  .meta{display:flex;gap:10px;align-items:baseline;margin-top:10px;flex-wrap:wrap}
+  .num{font:700 13px/1 ui-monospace,Consolas,monospace;color:var(--yellow)}
+  .name{font-size:19px;font-weight:800;letter-spacing:.03em}
+  .desc{color:var(--dim);font-size:12.5px;line-height:1.65;margin-top:4px}
+  .group-head{grid-column:1/-1;margin:14px 0 2px;padding:20px 22px 18px;border:2px solid #8a6a2a;background:linear-gradient(180deg,#1c1608,#120f08);box-shadow:6px 6px 0 #050913}
+  .group-head .k{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--yellow)}
+  .group-head .t{font-size:26px;font-weight:900;margin-top:8px}
+  .group-head .d{margin-top:7px;color:var(--dim);font-size:13px;line-height:1.7}
+  .foot{max-width:1360px;margin:0 auto;padding:0 24px 46px;color:#6f81aa;font-size:12px;line-height:1.8}
+  .lightbox{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,7,15,.96);overflow:auto}
+  .lightbox[hidden]{display:none}
+  .lb-wrap{width:min(1180px,96vw);display:flex;flex-direction:column;gap:10px}
+  .lb-stage{position:relative;overflow:hidden;background:#03060d;border:2px solid #3e5a95;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;min-height:180px}
+  .lb-stage.drag{cursor:grabbing}
+  .lb-canvas{display:block;max-width:100%;max-height:76vh;width:auto;height:auto;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:center center;background:#05080f;user-select:none;-webkit-user-drag:none}
+  .lb-zoomtag{position:absolute;left:12px;top:12px;padding:5px 8px;background:rgba(6,10,20,.78);border:1px solid rgba(255,255,255,.2);color:#e6eeff;font:700 11px/1 ui-monospace,Consolas,monospace;z-index:2}
+  .lb-info{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .lb-num{font:700 13px/1 ui-monospace,Consolas,monospace;color:var(--yellow)}
+  .lb-name{font-size:20px;font-weight:800}
+  .lb-desc{color:var(--dim);font-size:12.5px;line-height:1.6}
+  .lb-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{appearance:none;border:2px solid var(--line2);background:#101a34;color:var(--ink);padding:8px 13px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;letter-spacing:.02em}
+  .btn:hover{border-color:var(--cyan)}
+  .btn.on{background:#2a2412;border-color:#c79a3a;color:var(--yellow)}
+  .hint{color:#7b8fb8;font-size:12px}
+  .loading{padding:60px 24px;text-align:center;color:var(--dim)}
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr;padding:14px 12px 18px;gap:16px}
+    .hero{padding:26px 14px 4px}
+    .foot{padding:0 14px 32px}
+    .lb-name{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">NANCHANG · PIXEL SCENE PACK · 16 SCENES · 640×360</p>
+  <h1>南昌 · <em>像素场景库</em></h1>
+  <p class="sub">纯南昌地标的 Canvas 2D 逐像素场景库：16 景 = 10 个南昌全景 + 6 个「特写镜头」，逻辑分辨率 640×360、纯代码零图片素材、全场景无人物（已去除青青草原、伦敦眼、狼堡三处非南昌场景）。对照真实照片核对了八一广场石雕军旗（红色花岗岩拼贴，静止不飘）、八一大桥 H 形桥塔与桥墩等细节；特写镜头包括纪念塔近景、八一大桥、南昌之星太空舱、滕王阁观景台、秋水广场喷泉近景、绳金塔夜市灯巷。</p>
+  <div class="chips">
+    <span class="chip hot">16 SCENES</span><span class="chip">ALL NANCHANG</span><span class="chip">6 CLOSE-UPS</span><span class="chip">640 × 360</span><span class="chip">CANVAS 2D</span><span class="chip">NO PEOPLE</span><span class="chip">NO ASSET FILES</span>
+  </div>
+</header>
+<main>
+  <section id="grid" class="grid" aria-label="像素场景列表"><div class="loading">正在解码场景数据…</div></section>
+  <p class="foot"><b>玩法：</b>点击任一场景进入放大视图 · 滚轮 / 双指捏合缩放 · 拖拽平移 · 双击复位 · <b>← →</b> 切换 · <b>ESC</b> 关闭。所有场景每帧实时绘制，云、水、灯、喷泉、摩天轮、车流都在动。<br><b>特写镜头库：</b>11 纪念塔近景（石雕军旗 / 汉阳造步枪）· 12 八一大桥（H 形桥塔 / 桥墩）· 13 南昌之星太空舱 · 14 滕王阁观景台 · 15 秋水广场喷泉近景 · 16 绳金塔夜市灯巷。<br>源码与给 AI 的复用说明见 <a href="README.md">README.md</a>；单文件成品与源码包可用 <code>python3 tools/unpack.py</code> 解出 <code>dist/nanchang-scenes.bundle.js</code>。</p>
+</main>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="像素场景放大预览">
+  <div class="lb-wrap">
+    <div class="lb-stage" id="lbStage">
+      <canvas id="lbCanvas" class="lb-canvas" width="640" height="360"></canvas>
+      <div class="lb-zoomtag" id="zoomTag">100%</div>
+    </div>
+    <div class="lb-info"><span class="lb-num" id="lbNum"></span><span class="lb-name" id="lbName"></span><span class="lb-desc" id="lbDesc"></span></div>
+    <div class="lb-ctrl">
+      <button class="btn" id="zoomOut" type="button">－</button><span class="lb-num" id="zoomVal">100%</span><button class="btn" id="zoomIn" type="button">＋</button><button class="btn" id="zoomFit" type="button">适应</button><button class="btn" id="prev" type="button">← 上一景</button><button class="btn" id="next" type="button">下一景 →</button><button class="btn" id="close" type="button">关闭 · ESC</button>
+    </div>
+    <div class="hint">滚轮 / 双指缩放 · 拖拽平移 · 双击复位 · 放大后保持最近邻像素颗粒。特写场景为独立 640×360 舞台，不是把全景放大。</div>
+  </div>
+</div>
+<script src="dist/part1.js"></script>
+<script src="dist/part2.js"></script>
+<script src="dist/part3.js"></script>
+<script src="dist/part4.js"></script>
+<script src="dist/part5.js"></script>
+<script src="dist/part6.js"></script>
+<script>
+(async function(){
+  const grid=document.getElementById('grid');
+  function fail(msg){ grid.innerHTML=''; const d=document.createElement('div'); d.className='loading'; d.textContent=msg; grid.appendChild(d); }
+  try{
+    if(typeof DecompressionStream==='undefined') throw new Error('nobrowser');
+    const b64=(window.NC_GZ||[]).join('');
+    if(!b64) throw new Error('nodata');
+    const bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const buf=await new Response(stream).arrayBuffer();
+    const code=new TextDecoder('utf-8').decode(buf);
+    const api=new Function(code+'\n;return {SCENE_LIST};')();
+    build(api.SCENE_LIST);
+  }catch(err){
+    console.error(err);
+    fail('场景数据解码失败（浏览器需支持 DecompressionStream，建议用新版 Chrome / Edge / Safari）。本仓库同时提供 README.md 与 tools/unpack.py，可在本地还原完整源码。');
+  }
+
+  function build(SCENE_LIST){
+    grid.innerHTML='';
+    const entries=[]; let lastGroup='';
+    SCENE_LIST.forEach((s,i)=>{
+      if(s.group && s.group!==lastGroup){
+        lastGroup=s.group;
+        const gh=document.createElement('div'); gh.className='group-head';
+        gh.innerHTML='<div class="k">CLOSE-UP SHOTS · 特写镜头库</div><div class="t">把镜头拉近，看真实细节</div><div class="d">纪念碑 / 大桥 / 太空舱 / 观景台 / 喷泉 / 灯巷 —— 6 个特写视角，同样 640×360 纯代码逐像素、无人物，点开可继续放大。</div>';
+        grid.appendChild(gh);
+      }
+      const btn=document.createElement('button'); btn.className='card'; btn.type='button'; btn.dataset.idx=i;
+      btn.setAttribute('aria-label',(i+1)+'. '+s.title+'，点击放大');
+      const tag=document.createElement('span'); tag.className='tag'; tag.textContent=s.id.toUpperCase();
+      const cv=document.createElement('canvas'); cv.width=640; cv.height=360;
+      const meta=document.createElement('div'); meta.className='meta';
+      const num=document.createElement('span'); num.className='num'; num.textContent=String(i+1).padStart(2,'0');
+      const name=document.createElement('span'); name.className='name'; name.textContent=s.title;
+      meta.appendChild(num); meta.appendChild(name);
+      const desc=document.createElement('div'); desc.className='desc'; desc.textContent=s.desc;
+      btn.appendChild(tag); btn.appendChild(cv); btn.appendChild(meta); btn.appendChild(desc);
+      const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+      const en={btn,ctx,visible:false,data:s}; entries.push(en);
+      btn.addEventListener('click',()=>openLB(i));
+      grid.appendChild(btn);
+    });
+    const io=new IntersectionObserver(list=>{ list.forEach(x=>{ if(x.target.dataset.idx!==undefined) entries[+x.target.dataset.idx].visible=x.isIntersecting; }); },{rootMargin:'180px'});
+    entries.forEach(en=>io.observe(en.btn));
+
+    /* ---------- lightbox ---------- */
+    const lb=document.getElementById('lightbox'), stage=document.getElementById('lbStage');
+    const lbCv=document.getElementById('lbCanvas'), lbCtx=lbCv.getContext('2d'); lbCtx.imageSmoothingEnabled=false;
+    const zoomTag=document.getElementById('zoomTag'), zoomVal=document.getElementById('zoomVal');
+    const lbNum=document.getElementById('lbNum'), lbName=document.getElementById('lbName'), lbDesc=document.getElementById('lbDesc');
+    let lbIndex=-1, zoom=1, tx=0, ty=0, dragging=false, lastX=0, lastY=0;
+    function applyT(){ lbCv.style.transform='translate('+tx+'px,'+ty+'px) scale('+zoom+')'; const z=Math.round(zoom*100)+'%'; zoomTag.textContent=z; zoomVal.textContent=z; }
+    function clampView(){ zoom=Math.max(1,Math.min(12,zoom)); if(zoom<=1){ tx=0; ty=0; } }
+    function setZoom(z){ zoom=z; clampView(); applyT(); }
+    function openLB(i){
+      lbIndex=i; lb.hidden=false; document.body.style.overflow='hidden';
+      const s=SCENE_LIST[i]; lbNum.textContent=(i+1)+' / '+SCENE_LIST.length; lbName.textContent=s.title; lbDesc.textContent=s.desc;
+      zoom=1; tx=0; ty=0; applyT(); drawLB(performance.now()/1000);
+    }
+    function closeLB(){ lb.hidden=true; lbIndex=-1; document.body.style.overflow=''; }
+    function step(d){ if(lbIndex<0) return; openLB((lbIndex+d+SCENE_LIST.length)%SCENE_LIST.length); }
+    function drawLB(t){ if(lbIndex<0) return; lbCtx.save(); SCENE_LIST[lbIndex].draw(lbCtx,t); lbCtx.restore(); }
+    document.getElementById('close').addEventListener('click',closeLB);
+    document.getElementById('prev').addEventListener('click',()=>step(-1));
+    document.getElementById('next').addEventListener('click',()=>step(1));
+    document.getElementById('zoomIn').addEventListener('click',()=>setZoom(zoom*1.4));
+    document.getElementById('zoomOut').addEventListener('click',()=>setZoom(zoom/1.4));
+    document.getElementById('zoomFit').addEventListener('click',()=>{ zoom=1; tx=0; ty=0; applyT(); });
+    lb.addEventListener('click',e=>{ if(e.target===lb||e.target===stage) closeLB(); });
+    stage.addEventListener('wheel',e=>{ e.preventDefault(); setZoom(zoom*Math.exp(-e.deltaY*0.0014)); },{passive:false});
+    const pts=new Map(); let pinchStart=0, pinchZoom=1;
+    stage.addEventListener('pointerdown',e=>{ stage.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===1){ dragging=true; lastX=e.clientX; lastY=e.clientY; stage.classList.add('drag'); } else if(pts.size===2){ const a=[...pts.values()]; pinchStart=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); pinchZoom=zoom; dragging=false; } });
+    stage.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pts.size===2 && pinchStart>0){ const a=[...pts.values()]; setZoom(pinchZoom*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/pinchStart); } else if(dragging && zoom>1){ tx+=e.clientX-lastX; ty+=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY; applyT(); } });
+    function up(e){ pts.delete(e.pointerId); if(pts.size<2) pinchStart=0; if(pts.size===0){ dragging=false; stage.classList.remove('drag'); } }
+    stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+    stage.addEventListener('dblclick',()=>{ zoom=1; tx=0; ty=0; applyT(); });
+    window.addEventListener('keydown',e=>{ if(lbIndex<0) return; if(e.key==='Escape') closeLB(); else if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1); else if(e.key==='0'){ zoom=1; tx=0; ty=0; applyT(); } });
+
+    /* ---------- animation loop ---------- */
+    let t=0, last=performance.now(), lastCards=0;
+    function loop(now){
+      const dt=Math.min(0.1,(now-last)/1000); last=now; t+=dt;
+      if(now-lastCards>42){
+        lastCards=now;
+        for(const en of entries){ if(!en.visible) continue; en.ctx.save(); en.data.draw(en.ctx,t); en.ctx.restore(); }
+      }
+      if(lbIndex>=0) drawLB(t);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    window.NC={ list:SCENE_LIST, draw:(i, ctx, time)=>SCENE_LIST[(i%SCENE_LIST.length+SCENE_LIST.length)%SCENE_LIST.length].draw(ctx, time||0) };
+  }
+})();
+</script>
+</body>
+</html>
