@@ -219,6 +219,7 @@ h1 em{font-style:normal;color:var(--yellow)}
     const api=new Function(code1+'\n'+delta+'\n;return {SCENE_LIST,NCSound,NC_CROWD,scenePaint};')();
     const arr=api.SCENE_LIST;
     if(arr.length===19){ const n3=arr.splice(16,3); arr.splice(10,0,n3[0],n3[1],n3[2]); }
+    grid.innerHTML='';
     new Function('SCENE_LIST','W','H','NCSound','NC_CROWD','scenePaint',tail)(arr,640,360,api.NCSound,api.NC_CROWD,api.scenePaint);
   }catch(err){
     console.error(err);
