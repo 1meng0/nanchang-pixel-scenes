@@ -161,35 +161,56 @@ h1 em{font-style:normal;color:var(--yellow)}
   </div>
 </div>
 
-<script src="dist/part1.js"></script>
-<script src="dist/part2.js"></script>
-<script src="dist/part3.js"></script>
-<script src="dist/part4.js"></script>
-<script src="dist/part5.js"></script>
-<script src="dist/part6.js"></script>
-<script src="dist/part7.js"></script>
-<script src="dist/part8.js"></script>
-<script src="dist/part9.js"></script>
-<script src="dist/part10.js"></script>
-<script src="dist/part11.js"></script>
-<script src="dist/part12.js"></script>
-<script src="dist/part13.js"></script>
-<script src="dist/part14.js"></script>
-<script src="dist/part15.js"></script>
 <script>
 (async function(){
   const grid=document.getElementById('grid');
+  grid.innerHTML='<div class="loading">正在加载 19 景像素场景…</div>';
   function fail(msg){ grid.innerHTML=''; const d=document.createElement('div'); d.className='loading'; d.textContent=msg; grid.appendChild(d); }
+  /* GitHub Pages 的 CDN 偶尔会对个别分片返回 503：每个资源都带重试 + 备用源（jsDelivr / raw.githubusercontent）。 */
+  const BASES=[
+    '',
+    'https://cdn.jsdelivr.net/gh/1meng0/1meng0.github.io@main/nanchang-pixel-scenes/',
+    'https://raw.githubusercontent.com/1meng0/1meng0.github.io/main/nanchang-pixel-scenes/'
+  ];
+  async function getText(path, tries){
+    tries=tries||7; let last=null;
+    for(let a=0;a<tries;a++){
+      for(let h=0;h<BASES.length;h++){
+        const bust='r='+a+'-'+h+'-'+Date.now();
+        const url=BASES[h]+path+(BASES[h]?'?'+bust:'?v='+bust);
+        try{
+          const res=await fetch(url,{cache:'no-store'});
+          if(res.ok){ const t=await res.text(); if(t && t.trim().length>0) return t; last=new Error('empty '+path); }
+          else last=new Error(path+' HTTP '+res.status);
+        }catch(e){ last=e; }
+      }
+      await new Promise(function(r){ setTimeout(r, 220*(a+1)); });
+    }
+    throw last||new Error('load failed '+path);
+  }
+  function pick(txt, name){
+    const m=txt.match(new RegExp(name+'\\.push\\("([^"]*)"\\)'));
+    if(!m) throw new Error('bad chunk '+name);
+    return m[1];
+  }
   try{
     if(typeof DecompressionStream==='undefined') throw new Error('nobrowser');
+    const chunkJobs=[1,3,4,5,6].map(function(p){
+      return Promise.all([1,2,3,4].map(function(k){ return getText('dist/chunks/p'+p+'-'+k+'.b64'); }))
+        .then(function(t){ return t.join('').replace(/\s+/g,''); });
+    });
+    const partJobs=[2,7,8,9,10,11,12,13,14,15].map(function(p){ return getText('dist/part'+p+'.js'); });
+    const all=await Promise.all(chunkJobs.concat(partJobs));
+    const gz=[all[0], pick(all[5],'NC_GZ'), all[1], all[2], all[3], all[4]];
+    const gz2=all.slice(6).map(function(t){ return pick(t,'NC_GZ2'); });
+    const b1=gz.join(''), b2=gz2.join('');
+    if(!b1||!b2) throw new Error('nodata');
     async function gun(b64v){
       const bin=atob(b64v), bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return await new Response(stream).arrayBuffer();
     }
-    const b1=(window.NC_GZ||[]).join(''), b2=(window.NC_GZ2||[]).join('');
-    if(!b1||!b2) throw new Error('nodata');
     const code1=new TextDecoder('utf-8').decode(await gun(b1));
     const code2=new TextDecoder('utf-8').decode(await gun(b2));
     const K='/*@@TAIL@@*/', ix=code2.indexOf(K);
@@ -201,7 +222,7 @@ h1 em{font-style:normal;color:var(--yellow)}
     new Function('SCENE_LIST','W','H','NCSound','NC_CROWD','scenePaint',tail)(arr,640,360,api.NCSound,api.NC_CROWD,api.scenePaint);
   }catch(err){
     console.error(err);
-    fail('场景数据解码失败（浏览器需支持 DecompressionStream，建议用新版 Chrome / Edge / Safari）。本仓库同时提供 README.md 与 tools/unpack.py，可在本地还原源码。');
+    fail('场景数据加载失败（'+(err&&err.message||err)+'）。已自动重试多次仍失败，多为网络或 GitHub Pages 临时抽风，刷新页面即可；需要新版 Chrome / Edge / Safari 的 DecompressionStream。');
   }
 })();
 </script>
