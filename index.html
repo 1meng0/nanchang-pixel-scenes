@@ -173,13 +173,16 @@ h1 em{font-style:normal;color:var(--yellow)}
     'https://raw.githubusercontent.com/1meng0/1meng0.github.io/main/nanchang-pixel-scenes/'
   ];
   async function getText(path, tries){
-    tries=tries||7; let last=null;
+    tries=tries||6; let last=null;
     for(let a=0;a<tries;a++){
       for(let h=0;h<BASES.length;h++){
         const bust='r='+a+'-'+h+'-'+Date.now();
         const url=BASES[h]+path+(BASES[h]?'?'+bust:'?v='+bust);
         try{
-          const res=await fetch(url,{cache:'no-store'});
+          const ctl=new AbortController();
+          const timer=setTimeout(function(){ ctl.abort(); }, 6000);
+          let res;
+          try{ res=await fetch(url,{cache:'no-store',signal:ctl.signal}); } finally { clearTimeout(timer); }
           if(res.ok){ const t=await res.text(); if(t && t.trim().length>0) return t; last=new Error('empty '+path); }
           else last=new Error(path+' HTTP '+res.status);
         }catch(e){ last=e; }
