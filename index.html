@@ -94,6 +94,13 @@ h1 em{font-style:normal;color:var(--yellow)}
   .foot{padding-bottom:8px}
   .wm{padding-bottom:98px;letter-spacing:.3em;text-indent:.3em}
 }
+/* 投稿入口 */
+.cta-row{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cta{display:inline-block;padding:11px 18px;background:var(--yellow);color:#16223c;font-weight:900;font-size:14px;letter-spacing:.05em;border:2px solid #c79a3a;box-shadow:5px 5px 0 #050913;text-decoration:none}
+.cta:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 #050913}
+.cta:active{transform:translate(1px,1px);box-shadow:3px 3px 0 #050913}
+.cta-note{color:#8fa2c8;font-size:12px;line-height:1.6}
+@media (max-width:900px){.cta-row{margin-top:14px}.cta{font-size:13px;padding:10px 14px}}
 </style>
 </head>
 <body>
@@ -113,6 +120,7 @@ h1 em{font-style:normal;color:var(--yellow)}
     <span class="chip">PHOTO-REFERENCED</span>
     <span class="chip">NO ASSET FILES</span>
   </div>
+  <p class="cta-row"><a class="cta" href="tougao.html">✍️ 想加新场景？点这里投稿 →</a><span class="cta-note">不用登录、不用注册，填完就进作者的投稿箱</span></p>
 </header>
 <main>
   <section id="grid" class="grid" aria-label="像素场景列表"></section>
