@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>像素南昌 · 投稿箱（作者后台）</title>
+<style>
+:root{--bg:#070b16;--panel:#0f172c;--line:#22345e;--line2:#3a558e;--ink:#e9eefc;--dim:#8fa2c8;--yellow:#ffd166;--cyan:#63d6ff;--pink:#ff7bac;--green:#7fe0a0}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(1200px 560px at 50% -12%,#1b2c56 0%,transparent 62%),linear-gradient(#070b16,#070b16);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+.hero{max-width:1100px;margin:0 auto;padding:34px 22px 4px}
+.kicker{margin:0 0 8px;font:600 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.22em;color:var(--cyan)}
+h1{margin:0;font-size:clamp(28px,4.6vw,44px);line-height:1.1;letter-spacing:.05em;font-weight:900}
+h1 em{font-style:normal;color:var(--yellow)}
+.sub{margin:10px 0 0;color:var(--dim);font-size:13.5px;line-height:1.8}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 22px 60px}
+.panel{border:2px solid var(--line);background:var(--panel);padding:20px;box-shadow:6px 6px 0 #050913}
+.gate{max-width:520px;margin:8px auto 0}
+.gate label{display:block;font-size:14px;font-weight:800;margin-bottom:8px}
+.gate input{width:100%;background:#0a1226;border:2px solid #263a66;color:var(--ink);font:600 16px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;padding:12px;outline:none;border-radius:0}
+.gate input:focus{border-color:#5f86d6}
+.gate .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.msg{font-size:13px;color:#ffb3cf;min-height:18px}
+.fine{margin:12px 0 0;color:#63769f;font-size:12px;line-height:1.7}
+.btn{appearance:none;border:2px solid var(--line2);background:#101a34;color:var(--ink);padding:9px 14px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#1a2b52;border-color:#6085cf}
+.btn.pri{background:var(--yellow);border-color:#c79a3a;color:#16223c}
+.btn.mini{padding:7px 10px;font-size:12px}
+.btn.danger{border-color:#7c3352;color:#ffb3cf;background:#2a1420}
+.btn.danger:hover{background:#3a1a2b}
+.btn[disabled]{opacity:.5;cursor:wait}
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{appearance:none;border:2px solid #2c4374;background:#0d1630;color:#b7c8ea;font:700 12px/1 inherit;font-family:inherit;padding:9px 11px;cursor:pointer}
+.tab.on{background:#2a2412;border-color:#c79a3a;color:var(--yellow)}
+.tab .n{font-family:ui-monospace,Consolas,monospace;margin-left:4px;opacity:.85}
+.spacer{flex:1 1 40px}
+.list{display:flex;flex-direction:column;gap:14px}
+.item{border:2px solid var(--line);background:var(--panel);padding:14px 16px 12px;box-shadow:4px 4px 0 #050913;position:relative}
+.item.s-new{border-left:6px solid var(--yellow)}
+.item.s-doing{border-left:6px solid var(--cyan)}
+.item.s-done{border-left:6px solid var(--green);opacity:.86}
+.item .head{display:flex;gap:8px 10px;align-items:baseline;flex-wrap:wrap}
+.item .id{font:700 12px ui-monospace,Consolas,monospace;color:var(--yellow)}
+.item .time{font:500 11.5px ui-monospace,Consolas,monospace;color:#7488b2}
+.item .kind{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.05em;padding:4px 6px;border:1px solid #3a5a97;background:#132247;color:#a9c3f2}
+.item h3{margin:7px 0 0;font-size:19px;letter-spacing:.02em;line-height:1.35;word-break:break-word}
+.item .detail{margin:8px 0 0;color:#cdd9f3;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.item .refs{margin:8px 0 0;font-size:13px;line-height:1.8;color:#9bb3e0}
+.item .refs a{color:var(--cyan);word-break:break-all}
+.item .meta{margin-top:10px;display:flex;gap:6px 14px;flex-wrap:wrap;color:#8fa2c8;font-size:12.5px}
+.item .meta b{color:#c3d3f0;font-weight:600}
+.item .meta a{color:var(--cyan)}
+.item .ops{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px dashed #24375f}
+.item .ops .lab{color:#7186b0;font-size:11.5px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.empty{text-align:center;color:#6d80aa;padding:46px 12px;font-size:14px;line-height:1.8}
+.loading{text-align:center;color:#8fa2c8;padding:30px 12px;font-size:13px}
+.tipbar{color:#6d80aa;font-size:12px;line-height:1.7;margin:0 0 12px}
+.wm{max-width:1100px;margin:0 auto;padding:0 24px 50px;text-align:center;color:#5f739e;font:700 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.36em;text-indent:.36em;user-select:none;-webkit-user-select:none}
+.wm::before,.wm::after{content:"·";margin:0 10px;color:#33477a;letter-spacing:0}
+@media (max-width:640px){.hero{padding:24px 14px 0}.wrap{padding:12px 12px 40px}.panel{padding:14px}.item{padding:12px 12px 10px}.item h3{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">NANCHANG · PIXEL SCENE PACK · ADMIN</p>
+  <h1>像素南昌 · <em>投稿箱</em></h1>
+  <p class="sub">这里能看到所有人投进「像素南昌·想法投稿箱」的想法。输入管理口令进入；口令只存在这台设备的浏览器里。</p>
+</header>
+
+<main class="wrap">
+  <section id="gate" class="panel gate">
+    <label for="key">管理口令</label>
+    <input type="password" id="key" autocomplete="off" placeholder="nc-xxxx-xxxxxx" spellcheck="false">
+    <div class="row">
+      <button type="button" class="btn pri" id="enter">进入投稿箱</button>
+      <span class="msg" id="gateMsg" role="status"></span>
+    </div>
+    <p class="fine">投稿入口（可发给别人）：<span id="pubLink"></span></p>
+  </section>
+
+  <section id="box" hidden>
+    <p class="tipbar" id="tipbar">加载中…</p>
+    <div class="topbar">
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab on" data-s="">全部<span class="n" id="c-all">0</span></button>
+        <button type="button" class="tab" data-s="new">新投稿<span class="n" id="c-new">0</span></button>
+        <button type="button" class="tab" data-s="doing">处理中<span class="n" id="c-doing">0</span></button>
+        <button type="button" class="tab" data-s="done">已采纳<span class="n" id="c-done">0</span></button>
+      </div>
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="refresh">↻ 刷新</button>
+      <button type="button" class="btn" id="csv">⬇ 导出 CSV</button>
+      <button type="button" class="btn danger" id="logout">退出</button>
+    </div>
+    <div id="list" class="list"><div class="loading">正在读取投稿…</div></div>
+  </section>
+</main>
+
+<footer class="wm" aria-label="作者水印">1梦0制作</footer>
+
+<script>
+(function(){
+  var FN_URL = "https://ep-0jna7pn36b9bvy1rkfhs4gq3ep.ep.tianacloud.com";
+  var FN_TOKEN = "tia_1KIfzCV8P2cwiAZiOGg8CCGl8lKQxcR3ki-6SfLY4jnE";
+  var LS_KEY = 'nc_ideas_admin_key_v1';
+  var gate = document.getElementById('gate'), box = document.getElementById('box');
+  var keyInput = document.getElementById('key'), gateMsg = document.getElementById('gateMsg');
+  var listEl = document.getElementById('list'), tipbar = document.getElementById('tipbar');
+  var state = { key: '', filter: '', items: [], counts: {} };
+  var STATUS = { new: '新投稿', doing: '处理中', done: '已采纳' };
+  var STATUS_ORDER = ['new', 'doing', 'done'];
+
+  document.getElementById('pubLink').textContent = location.href.replace(/tougao-admin\.html.*$/, 'tougao.html');
+
+  function api(path, opts){
+    opts = opts || {};
+    var headers = { 'Authorization': 'Bearer ' + FN_TOKEN };
+    if(opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(FN_URL + path, {
+      method: opts.method || 'GET',
+      credentials: 'omit',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(d){ return { ok: res.ok, status: res.status, d: d }; });
+    });
+  }
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function fmtTime(iso){
+    try{
+      var d = new Date(iso);
+      function p(n){ return n < 10 ? '0' + n : '' + n; }
+      return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }catch(e){ return iso; }
+  }
+
+  function render(){
+    var items = state.items;
+    listEl.innerHTML = '';
+    if(!items.length){
+      listEl.appendChild(el('div', 'empty', state.filter ? '这个分类下暂时没有投稿。' : '还没有人投稿。把投稿链接发给朋友试试：' + location.href.replace(/tougao-admin\.html.*$/, 'tougao.html')));
+      return;
+    }
+    items.forEach(function(it){
+      var card = el('article', 'item s-' + (it.status || 'new'));
+      var head = el('div', 'head');
+      head.appendChild(el('span', 'id', '#' + it.id));
+      head.appendChild(el('span', 'kind', it.kind || '建筑场景'));
+      head.appendChild(el('span', 'time', fmtTime(it.created_at)));
+      head.appendChild(el('span', 'time', STATUS[it.status] || it.status));
+      card.appendChild(head);
+      card.appendChild(el('h3', '', it.title || '（无标题）'));
+      if(it.detail) card.appendChild(el('p', 'detail', it.detail));
+      if(it.refs){
+        var refs = el('div', 'refs');
+        refs.appendChild(document.createTextNode('参考：'));
+        it.refs.split(/\n+/).forEach(function(line, i){
+          line = line.trim(); if(!line) return;
+          if(i > 0) refs.appendChild(document.createTextNode(' ｜ '));
+          if(/^https?:\/\//i.test(line)){
+            var a = el('a', '', line);
+            a.href = line; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            refs.appendChild(a);
+          } else {
+            refs.appendChild(document.createTextNode(line));
+          }
+        });
+        card.appendChild(refs);
+      }
+      var meta = el('div', 'meta');
+      meta.appendChild(el('span', '', '投稿人：' + (it.nickname || '热心网友')));
+      if(it.contact){
+        var cspan = el('span', '');
+        cspan.appendChild(document.createTextNode('联系方式：'));
+        var c = it.contact;
+        if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)){
+          var ma = el('a', '', c); ma.href = 'mailto:' + c; cspan.appendChild(ma);
+        } else if(/^1\d{10}$/.test(c)){
+          var ta = el('a', '', c); ta.href = 'tel:' + c; cspan.appendChild(ta);
+        } else {
+          cspan.appendChild(el('b', '', c));
+        }
+        meta.appendChild(cspan);
+      } else {
+        meta.appendChild(el('span', '', '联系方式：未留'));
+      }
+      card.appendChild(meta);
+
+      var ops = el('div', 'ops');
+      ops.appendChild(el('span', 'lab', '标记：'));
+      STATUS_ORDER.forEach(function(st){
+        if(st === it.status) return;
+        var b = el('button', 'btn mini', (st === 'new' ? '↩ 退回新投稿' : st === 'doing' ? '▶ 处理中' : '✔ 已采纳'));
+        b.type = 'button';
+        b.addEventListener('click', function(){ updateStatus(it, st, b); });
+        ops.appendChild(b);
+      });
+      var del = el('button', 'btn mini danger', '🗑 删除');
+      del.type = 'button';
+      del.addEventListener('click', function(){ removeItem(it, del); });
+      ops.appendChild(del);
+      card.appendChild(ops);
+      listEl.appendChild(card);
+    });
+  }
+
+  function updateStatus(it, st, btn){
+    btn.disabled = true;
+    api('/api/status', { method: 'POST', body: { key: state.key, id: it.id, status: st } }).then(function(r){
+      if(r.ok && r.d && r.d.ok){ it.status = st; load(); }
+      else { btn.disabled = false; tipbar.textContent = (r.d && r.d.error) || '更新失败'; }
+    }).catch(function(){ btn.disabled = false; tipbar.textContent = '网络错误，更新失败'; });
+  }
+
+  function removeItem(it, btn){
+    if(!window.confirm('确定删除投稿 #' + it.id + '「' + (it.title || '') + '」？删除后无法恢复。')) return;
+    btn.disabled = true;
+    api('/api/delete', { method: 'POST', body: { key: state.key, id: it.id } }).then(function(r){
+      if(r.ok && r.d && r.d.ok){ load(); }
+      else { btn.disabled = false; tipbar.textContent = (r.d && r.d.error) || '删除失败'; }
+    }).catch(function(){ btn.disabled = false; tipbar.textContent = '网络错误，删除失败'; });
+  }
+
+  function setCounts(c){
+    c = c || {};
+    document.getElementById('c-all').textContent = c.all || 0;
+    document.getElementById('c-new').textContent = c.new || 0;
+    document.getElementById('c-doing').textContent = c.doing || 0;
+    document.getElementById('c-done').textContent = c.done || 0;
+  }
+
+  function load(){
+    listEl.innerHTML = '<div class="loading">正在读取投稿…</div>';
+    var q = '/api/list?key=' + encodeURIComponent(state.key) + '&limit=500' + (state.filter ? ('&status=' + state.filter) : '') + '&_=' + Date.now();
+    api(q).then(function(r){
+      if(r.status === 401){
+        if(r.d && r.d.error === '口令不对'){ showGate('口令不对，再试一次'); return; }
+        tipbar.textContent = '读取失败（' + r.status + '）'; return;
+      }
+      if(!r.ok || !r.d || !r.d.ok){
+        listEl.innerHTML = '';
+        listEl.appendChild(el('div', 'empty', (r.d && r.d.error) || '读取投稿失败，请稍后点刷新'));
+        return;
+      }
+      state.items = r.d.items || [];
+      state.counts = r.d.counts || {};
+      setCounts(state.counts);
+      if(state.filter){
+        tipbar.textContent = '当前只看「' + STATUS[state.filter] + '」的投稿，共 ' + state.items.length + ' 条。';
+      } else {
+        tipbar.textContent = '共 ' + (state.counts.all || 0) + ' 条投稿，按时间从新到旧排列；新投稿会排在最上面。';
+      }
+      render();
+    }).catch(function(){
+      listEl.innerHTML = '';
+      listEl.appendChild(el('div', 'empty', '网络开小差了，点右上角「刷新」重试'));
+    });
+  }
+
+  function openBox(key){
+    state.key = key;
+    gate.hidden = true; box.hidden = false;
+    try{ localStorage.setItem(LS_KEY, key); }catch(e){}
+    load();
+  }
+  function showGate(msg){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    state.key = '';
+    box.hidden = true; gate.hidden = false;
+    gateMsg.textContent = msg || '';
+    keyInput.value = '';
+    keyInput.focus();
+  }
+  function tryEnter(){
+    var k = keyInput.value.trim();
+    if(!k){ gateMsg.textContent = '请输入管理口令'; return; }
+    gateMsg.textContent = '正在验证…';
+    document.getElementById('enter').disabled = true;
+    api('/api/list?key=' + encodeURIComponent(k) + '&limit=1').then(function(r){
+      document.getElementById('enter').disabled = false;
+      if(r.ok && r.d && r.d.ok){ openBox(k); }
+      else { gateMsg.textContent = (r.d && r.d.error === '口令不对') ? '口令不对，再试一次' : ((r.d && r.d.error) || '验证失败，稍后再试'); }
+    }).catch(function(){
+      document.getElementById('enter').disabled = false;
+      gateMsg.textContent = '网络错误，稍后再试';
+    });
+  }
+
+  document.getElementById('enter').addEventListener('click', tryEnter);
+  keyInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') tryEnter(); });
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('.tab'); if(!b) return;
+    [].forEach.call(document.querySelectorAll('.tab'), function(x){ x.classList.toggle('on', x === b); });
+    state.filter = b.getAttribute('data-s'); load();
+  });
+  document.getElementById('refresh').addEventListener('click', function(){ load(); });
+  document.getElementById('logout').addEventListener('click', function(){ showGate('已退出'); });
+  document.getElementById('csv').addEventListener('click', function(){
+    var items = state.items;
+    if(!items.length){ tipbar.textContent = '当前没有可导出的投稿'; return; }
+    function q(v){ v = (v || '').replace(/"/g, '""'); return '"' + v + '"'; }
+    var rows = [['编号','时间','类型','标题','详情','参考','投稿人','联系方式','状态'].map(q).join(',')];
+    items.forEach(function(it){
+      rows.push([it.id, fmtTime(it.created_at), it.kind, it.title, it.detail, it.refs, it.nickname || '热心网友', it.contact, STATUS[it.status] || it.status].map(q).join(','));
+    });
+    var blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '像素南昌投稿箱_' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  var saved = '';
+  try{ saved = localStorage.getItem(LS_KEY) || ''; }catch(e){}
+  if(saved){ keyInput.value = saved; tryEnter(); } else { keyInput.focus(); }
+})();
+</script>
+</body>
+</html>
