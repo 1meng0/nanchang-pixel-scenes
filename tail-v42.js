@@ -120,6 +120,7 @@ function drawSceneToSceneCanvas(t){
   sceneCtx.imageSmoothingEnabled = false;
   sceneCtx.clearRect(0,0,W,H);
   scenePaint(sceneCtx, SCENE_LIST[lbIndex], t, {crowd:crowdOn});
+  applyDaylight(sceneCtx, SCENE_LIST[lbIndex], dayT, t);
   sceneCtx.restore();
 }
 
@@ -345,31 +346,224 @@ swCrowd.addEventListener('click', e=>{ e.stopPropagation(); toggleCrowd(); });
 updateSwitches();
 
 /* =====================================================================
-   时间轴：全局时钟（画廊与灯箱共用，拖动期间时间连续、松手无缝续播）
+   全天时间轴 + 24 小时光照（画廊与灯箱共用；拖动实时预览，松手继续走时间）
    ===================================================================== */
-const TL_SPAN = 60;                    // 时间轴一圈 60 秒，循环显示；画面时间单调连续，不随循环回绕
-let animT = 0;                         // 主时钟（秒）：所有场景都由它驱动
-let tlPlaying = true;                  // 是否在播放
+const DAY_HOURS = 24;
+const DAY_PLAY_SECONDS = 120;          // 自动播放：120 秒走完一整天（1 秒 = 12 分钟）
+let animT = 0;                         // 场景动画时钟（秒）：所有场景内部的动效由它驱动，单调连续
+let dayT = 10;                         // 一天中的时刻（小时，0–24 连续值）：初始 10:00 上午
+let tlPlaying = true;                  // 是否在播放（动画 + 时刻一起走）
 let tlScrubbing = false;               // 是否正在拖动 / 键盘调节时间轴
-let tlCycle = 0;                       // 当前所在循环的起点（TL_SPAN 的整数倍）
-let tlSliderVal = 0;                   // 拖动时滑块的当前值（0–TL_SPAN）
+let tlSliderMin = 600;                 // 拖动时滑块当前值（分钟，0–1440）
+/* 兼容旧版页面 DOM（如果线上首页还是 v4.2 的 0–60 秒时间轴，这里会自动升级成全天时间轴；新版 head 自带这些节点则不重复处理） */
+(function(){
+  const tl = document.getElementById('timeline');
+  if(!tl) return;
+  const rg = document.getElementById('tlRange');
+  if(!document.getElementById('tlPhase')){
+    const read = document.getElementById('tlRead');
+    if(read && read.parentNode){
+      const ph = document.createElement('span');
+      ph.className = 'tl-phase'; ph.id = 'tlPhase'; ph.textContent = '上午';
+      const wrap = document.createElement('span'); wrap.className = 'tl-right';
+      read.parentNode.insertBefore(wrap, read);
+      wrap.appendChild(ph); wrap.appendChild(read);
+      const k = tl.querySelector('.tl-k');
+      if(k) k.innerHTML = 'TIMELINE · 全天时间轴<i>拖动查看 24 小时光照 · 松手继续走完全天</i>';
+      const st = document.createElement('style');
+      st.textContent = '.tl-right{display:flex;align-items:baseline;gap:7px;white-space:nowrap}'+
+        '.tl-phase{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#9fb4e0;background:#101c38;border:1px solid #24345a;padding:3px 6px}'+
+        '.tl-range::-webkit-slider-runnable-track{box-sizing:border-box;height:10px;border:2px solid #2c4270;background:linear-gradient(90deg,rgba(255,209,102,.92) 0%,rgba(255,209,102,.92) var(--p,0%),rgba(255,209,102,0) var(--p,0%)),linear-gradient(90deg,#0d1734 0%,#1c315e 14%,#ffb46a 24%,#7fc2ff 34%,#8fd0ff 50%,#7fc2ff 66%,#ff9a5c 76%,#1c315e 86%,#0d1734 100%)}'+
+        '.tl-range::-moz-range-track{height:10px;border:2px solid #2c4270;background:linear-gradient(90deg,#0d1734 0%,#1c315e 14%,#ffb46a 24%,#7fc2ff 34%,#8fd0ff 50%,#7fc2ff 66%,#ff9a5c 76%,#1c315e 86%,#0d1734 100%)}'+
+        '.tl-range::-moz-range-progress{height:6px;background:rgba(255,209,102,.9)}';
+      document.head.appendChild(st);
+      const foot = document.querySelector('.foot');
+      if(foot) foot.innerHTML = foot.innerHTML.replace('底部 <b>时间轴</b> 可拖动查看任意时刻（松手无缝续播）', '底部 <b>全天时间轴</b> 可在 00:00–24:00 间拖动，查看清晨 / 正午 / 黄昏 / 夜晚的光照变化（松手继续自动走完全天，约 2 分钟一昼夜）');
+      const sub = document.querySelector('.hero .sub');
+      if(sub) sub.insertAdjacentHTML('beforeend', '<b>本版新增全天 24 小时光照</b>：底部时间轴可在 00:00–24:00 之间任意拖动，清晨泛粉、正午通透、黄昏铺金、入夜转深蓝并亮起暖光，19 景的天空、明暗与灯光氛围随时刻连续变化；松手后约 2 分钟自动走完一整天。');
+    }
+  }
+  if(rg){ rg.min = '0'; rg.max = '1440'; rg.step = '1'; rg.setAttribute('aria-label', '一天中的时间（0 到 24 小时）'); }
+  tl.setAttribute('aria-label', '全天时间轴（0 到 24 小时）');
+})();
 const tlEl = document.getElementById('timeline');
 const tlRange = document.getElementById('tlRange');
 const tlRead = document.getElementById('tlRead');
+const tlPhaseEl = document.getElementById('tlPhase');
 const tlPlay = document.getElementById('tlPlay');
 
-function tlFmt(t, withCs){
-  t = Math.max(0, t);
-  const m = Math.floor(t / 60), s = t - m * 60;
-  const ss = withCs === false ? String(Math.floor(s)).padStart(2, '0') : s.toFixed(2).padStart(5, '0');
-  return String(m).padStart(2, '0') + ':' + ss;
+/* 底图本身画的是夜景 / 黄昏的场景（白天需要被天光提亮；日景底图入夜则乘夜色） */
+const NIGHT_BASE = {ganjiang:1, qiushui:1, shengjin:1, nightmarket:1, twin:1, starcabin:1, fountain:1, lanternlane:1};
+const TWILIGHT_BASE = {tengwang:1, bayibridge:1, tengterrace:1};
+
+function clamp01(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+function smoothstep(a, b, x){ const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); }
+function dayMod(h){ h %= 24; return h < 0 ? h + 24 : h; }
+
+/* 光照系数：dayF 白昼强度 / nightF 夜晚强度 / dawnF 清晨暖光 / duskF 黄昏暖光 */
+function dayLightInfo(h){
+  h = dayMod(h);
+  const dayF = smoothstep(5.2, 7.6, h) * (1 - smoothstep(17.0, 19.4, h));
+  const nightF = clamp01(1 - smoothstep(4.6, 6.4, h) + smoothstep(17.8, 20.4, h));
+  const dawnF = Math.exp(-Math.pow((h - 6.05) / 0.95, 2));
+  const duskF = Math.exp(-Math.pow((h - 18.0) / 1.05, 2));
+  return {dayF: dayF, nightF: nightF, dawnF: dawnF, duskF: duskF};
 }
-function tlPhase(){ const p = animT % TL_SPAN; return p < 0 ? p + TL_SPAN : p; }
+
+/* 画面上缘的稀疏星点（只放在天空最上方，避免压在建筑上） */
+const SKY_STARS = (function(){
+  const arr = []; let sd = 20261225;
+  function rnd(){ sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }
+  for(let i = 0; i < 22; i++){
+    arr.push({ x: Math.floor(rnd() * W), y: Math.floor(rnd() * H * 0.16), ph: rnd() * 6.283, big: rnd() < 0.28 });
+  }
+  return arr;
+})();
+
+/* 给画完的场景叠加当前时刻的光照：只做全屏色调与光感，不改动原场景的逐像素内容 */
+function applyDaylight(ctx, scene, h, at){
+  h = dayMod(h);
+  const d = dayLightInfo(h);
+  const dayF = d.dayF, nightF = d.nightF, goldF = Math.max(d.dawnF, d.duskF);
+  const id = scene && scene.id;
+  const base = NIGHT_BASE[id] ? 'night' : TWILIGHT_BASE[id] ? 'twilight' : 'day';
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+
+  // 1) 夜景 / 黄昏底图在白天被天光提亮：左上角来光的柔和方向光（正午最亮，傍晚自动消退）
+  if(base !== 'day' && dayF > 0.01){
+    const lift = (base === 'night' ? 0.50 : 0.42) * dayF * (id === 'starcabin' ? 0.42 : 1);
+    const lg = ctx.createRadialGradient(W * 0.24, H * 0.08, 10, W * 0.24, H * 0.08, W * 1.02);
+    lg.addColorStop(0, 'rgba(255,246,222,' + lift.toFixed(3) + ')');
+    lg.addColorStop(0.45, 'rgba(240,244,255,' + (lift * 0.84).toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(190,214,255,' + (lift * 0.58).toFixed(3) + ')');
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.20 * dayF;
+    ctx.fillStyle = '#fff0d0';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 2) 日景底图入夜：乘一层夜色（顶部深蓝，贴近地面略暖），原图越亮的地方变暗得越明显
+  if(base !== 'night' && nightF > 0.01){
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgb(38,52,102)');
+    g.addColorStop(0.55, 'rgb(72,84,140)');
+    g.addColorStop(1, 'rgb(118,106,136)');
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.98 * nightF;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 3) 清晨 / 黄昏：暖色柔光 + 天顶色偏 + 来自日出 / 日落方向的天光晕
+  if(goldF > 0.02){
+    const warm = goldF * (1 - 0.55 * nightF);
+    const isDawn = d.dawnF >= d.duskF;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if(isDawn){
+      g.addColorStop(0, 'rgba(255,146,176,' + (0.72 * warm).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(255,196,150,' + (0.52 * warm).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,230,184,' + (0.32 * warm).toFixed(3) + ')');
+    } else {
+      g.addColorStop(0, 'rgba(255,126,84,' + (0.62 * warm).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(255,176,104,' + (0.46 * warm).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,214,140,' + (0.28 * warm).toFixed(3) + ')');
+    }
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 天顶薄薄一层暖色（screen）+ 清晨的粉紫薄雾（multiply），让清晨偏粉、黄昏偏橙更明显
+    ctx.globalCompositeOperation = 'screen';
+    const tg = ctx.createLinearGradient(0, 0, 0, H * 0.78);
+    if(isDawn){
+      tg.addColorStop(0, 'rgba(255,140,178,' + (0.38 * warm).toFixed(3) + ')');
+      tg.addColorStop(0.5, 'rgba(255,172,158,' + (0.16 * warm).toFixed(3) + ')');
+      tg.addColorStop(1, 'rgba(255,190,160,0)');
+    } else {
+      tg.addColorStop(0, 'rgba(255,128,70,' + (0.20 * warm).toFixed(3) + ')');
+      tg.addColorStop(1, 'rgba(255,160,90,0)');
+    }
+    ctx.fillStyle = tg;
+    ctx.fillRect(0, 0, W, H * 0.78);
+
+    if(isDawn){
+      const pg = ctx.createLinearGradient(0, 0, 0, H);
+      pg.addColorStop(0, 'rgb(255,198,222)');
+      pg.addColorStop(0.6, 'rgb(255,218,214)');
+      pg.addColorStop(1, 'rgb(255,232,212)');
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.26 * warm;
+      ctx.fillStyle = pg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'screen';
+    }
+
+    const rx = isDawn ? W * 0.26 : W * 0.74;
+    const rg = ctx.createRadialGradient(rx, H * 0.30, 6, rx, H * 0.30, W * 0.62);
+    rg.addColorStop(0, 'rgba(255,214,150,' + ((isDawn ? 0.40 : 0.32) * warm).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 4) 夜晚：近地面的城市暖光 + 画面上缘的星点
+  if(nightF > 0.04){
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 1;
+    const lg = ctx.createLinearGradient(0, H * 0.55, 0, H);
+    lg.addColorStop(0, 'rgba(255,150,80,0)');
+    lg.addColorStop(1, 'rgba(255,150,80,' + (0.17 * nightF).toFixed(3) + ')');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, H * 0.55, W, H * 0.45);
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#eef3ff';
+    for(let i = 0; i < SKY_STARS.length; i++){
+      const st = SKY_STARS[i];
+      const tw = 0.55 + 0.45 * Math.sin((at || 0) * 1.4 + st.ph);
+      ctx.globalAlpha = nightF * tw * (st.big ? 0.85 : 0.55);
+      ctx.fillRect(st.x, st.y, st.big ? 2 : 1, st.big ? 2 : 1);
+    }
+  }
+  ctx.restore();
+}
+
+function dayHM(h){
+  const total = Math.round(dayMod(h) * 60);
+  if(total >= 1440) return '24:00';
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+}
+function dayPhaseName(h){
+  h = dayMod(h);
+  if(h < 5) return '夜晚';
+  if(h < 7) return '清晨';
+  if(h < 11) return '上午';
+  if(h < 14) return '正午';
+  if(h < 17) return '下午';
+  if(h < 20) return '黄昏';
+  return '夜晚';
+}
 function tlSyncUI(){
-  const p = tlScrubbing ? tlSliderVal : tlPhase();
-  tlRead.textContent = tlFmt(p) + ' / ' + tlFmt(TL_SPAN, false);
-  if(!tlScrubbing) tlRange.value = p.toFixed(2);
-  tlRange.style.setProperty('--p', Math.max(0, Math.min(100, p / TL_SPAN * 100)).toFixed(3) + '%');
+  let mins, text;
+  if(tlScrubbing){
+    mins = tlSliderMin;
+    text = tlSliderMin >= 1440 ? '24:00' : dayHM(tlSliderMin / 60);
+  } else {
+    mins = dayMod(dayT) * 60;
+    text = dayHM(dayT);
+  }
+  tlRead.textContent = text + ' / 24:00';
+  tlPhaseEl.textContent = dayPhaseName(tlScrubbing ? tlSliderMin / 60 : dayT);
+  if(!tlScrubbing) tlRange.value = String(Math.min(1439, Math.round(mins) % 1440));
+  tlRange.style.setProperty('--p', Math.max(0, Math.min(100, mins / 14.4)).toFixed(3) + '%');
   tlEl.classList.toggle('paused', !tlPlaying);
   tlEl.classList.toggle('scrubbing', tlScrubbing);
   tlPlay.textContent = tlPlaying ? '⏸' : '▶';
@@ -379,24 +573,20 @@ function tlSyncUI(){
 function tlBeginScrub(){
   if(tlScrubbing) return;
   tlScrubbing = true;
-  const p = tlPhase();
-  tlCycle = animT - p;                 // 从当前画面时刻接着走，抓起滑块的一瞬间不跳帧
-  tlSliderVal = p;
+  tlSliderMin = Math.min(1440, Math.round(dayMod(dayT) * 60));   // 抓起滑块的一瞬间不跳时刻
 }
 function tlApplySlider(v){
-  v = Math.max(0, Math.min(TL_SPAN, +v));
+  v = Math.max(0, Math.min(1440, +v || 0));
   if(!tlScrubbing) tlBeginScrub();
-  const prev = tlSliderVal;
-  if(prev >= TL_SPAN - 0.001 && v <= 0.001) tlCycle += TL_SPAN;       // 从 60 秒端绕回 0 秒端：画面时间继续向前，不倒退
-  else if(prev <= 0.001 && v >= TL_SPAN - 0.001) tlCycle -= TL_SPAN;  // 从 0 秒端绕到 60 秒端：画面时间继续向前
-  tlSliderVal = v;
-  animT = tlCycle + v;
+  tlSliderMin = v;
+  dayT = (v / 60) % 24;              // 光照对 24 小时是周期函数，24:00 与 00:00 完全一致，跨午夜无缝
   tlSyncUI();
-  drawAll(animT);                      // 输入事件里立刻重绘，拖动跟手
+  drawAll(animT);                    // 输入事件里立刻重绘，拖动跟手、光照实时变化
 }
 function tlEndScrub(){
   if(!tlScrubbing) return;
   tlScrubbing = false;
+  dayT = tlSliderMin >= 1440 ? 0 : tlSliderMin / 60;
   tlSyncUI();
 }
 function tlTogglePlay(){
@@ -426,6 +616,7 @@ function drawAll(t){
       en.ctx.clearRect(0,0,W,H);
       scenePaint(en.ctx, en.data, t, {crowd:crowdOn});
       en.ctx.restore();
+      applyDaylight(en.ctx, en.data, dayT, t);
     }
   }
   if(lbIndex >= 0){
@@ -438,7 +629,10 @@ function frame(now){
   if(!tlLastNow) tlLastNow = now;
   const dt = Math.min(0.1, Math.max(0, (now - tlLastNow) / 1000));   // 单步封顶，切后台回来不跳时间
   tlLastNow = now;
-  if(tlPlaying && !tlScrubbing) animT += dt;
+  if(tlPlaying && !tlScrubbing){
+    animT += dt;
+    dayT = (dayT + dt * (DAY_HOURS / DAY_PLAY_SECONDS)) % 24;
+  }
   if(now - lastDraw < 33) return;      // 常规播放 ~30fps；拖动时由 input 事件立即重绘，跟到指针频率
   lastDraw = now;
   tlSyncUI();
@@ -448,12 +642,16 @@ requestAnimationFrame(frame);
 /* 对外暴露：便于其他动画工程 / 工具直接调用 */
 window.NC = { list: SCENE_LIST, crowd: NC_CROWD, sound: NCSound,
   clock: {
-    now: function(){ return animT; },
-    seek: function(t){ animT = Math.max(0, +t || 0); tlCycle = Math.floor(animT / TL_SPAN) * TL_SPAN; tlSliderVal = animT - tlCycle; tlEndScrub(); tlSyncUI(); drawAll(animT); },
+    now: function(){ return animT; },                 // 场景动画时钟（秒）
+    day: function(){ return dayT; },                  // 一天中的时刻（小时，0–24）
+    setDay: function(h){ tlScrubbing = false; dayT = dayMod(+h || 0); tlSyncUI(); drawAll(animT); },
+    dayText: function(){ return dayHM(dayT); },
+    seek: function(t){ tlScrubbing = false; animT = Math.max(0, +t || 0); tlSyncUI(); drawAll(animT); },
     play: function(){ if(!tlPlaying) tlTogglePlay(); },
     pause: function(){ if(tlPlaying) tlTogglePlay(); },
     toggle: function(){ tlTogglePlay(); },
     isPlaying: function(){ return tlPlaying; },
-    span: TL_SPAN
+    span: DAY_HOURS,                                  // 时间轴跨度：24 小时
+    playSeconds: DAY_PLAY_SECONDS                     // 自动播放走完全天所需秒数
   },
   draw: function(i, c, time, opt){ scenePaint(c, SCENE_LIST[(i%SCENE_LIST.length+SCENE_LIST.length)%SCENE_LIST.length], time||0, opt||{}); } };
