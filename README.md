@@ -42,3 +42,12 @@
 - Chromium headless：`SCENE_LIST` 19 景（13 全景 + 6 特写），画廊 19 卡片，零 pageerror。
 - 开关：`#swCrowd` / `#swSound` 切换状态与按钮文案同步；灯箱 `12/13` 切换音景 id 正确（`sunac` / `ship163`）。
 - 人群：14 景逐景渲染核对（见源码包 `_preview/人群层_14景总览.png`、`人群比例_11纪念馆_2.4x.png`），无踩花坛 / 池水 / 车道 / 树干。
+
+## 想法投稿箱（v4 新增）
+
+- 投稿页：`https://1meng0.github.io/nanchang-pixel-scenes/tougao.html`（主站顶部「✍️ 想加新场景？点这里投稿 →」进入；免登录、免注册）。
+- 作者后台：`https://1meng0.github.io/nanchang-pixel-scenes/tougao-admin.html`（输入管理口令查看全部投稿，可筛选 新投稿 / 处理中 / 已采纳、标记、删除、导出 CSV；口令只存在浏览器 localStorage，不在仓库内）。
+- 后端：Tiana Cloud Go Function `fn-64vxXJGQ9Ncr5TDHfAKkbeTS`（Endpoint `https://ep-0jna7pn36b9bvy1rkfhs4gq3ep.ep.tianacloud.com`，源码 `server/main.go`）+ Tiana SQLite `sqlite-odT4RaOAZjryKDyjniPRgFnc` 表 `submissions`。
+  - `POST /api/submit` 公开提交（标题≤60、描述≤1500、参考≤1200、昵称≤24、联系方式≤60，蜜罐 + 同 IP 10 分钟≤5 条 / 全站 1 小时≤150 条限流）；`GET /api/list?key=…`、`POST /api/status`、`POST /api/delete` 需管理口令；`GET /health` 健康检查。
+  - 前端页面内嵌的是 Gateway 单实例 Function Token（公开入口凭证），数据库口令与管理口令保存在 Tiana 密钥库并作为 Function 参数 `SQLITE_ENDPOINT` / `SQLITE_TOKEN` / `ADMIN_KEY`。
+- 页面文件：`tougao.html`、`tougao-admin.html`（与主站同风格、同「1梦0制作」页底水印）；`index.html` 顶部新增投稿 CTA。
