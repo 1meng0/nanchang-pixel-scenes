@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>像素南昌 · 想法投稿箱</title>
+<style>
+:root{--bg:#070b16;--panel:#0f172c;--line:#22345e;--line2:#3a558e;--ink:#e9eefc;--dim:#8fa2c8;--yellow:#ffd166;--cyan:#63d6ff;--pink:#ff7bac}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(1200px 560px at 50% -12%,#1b2c56 0%,transparent 62%),linear-gradient(#070b16,#070b16);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+.hero{max-width:860px;margin:0 auto;padding:36px 22px 4px}
+.kicker{margin:0 0 8px;font:600 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.22em;color:var(--cyan)}
+h1{margin:0;font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:.05em;font-weight:900}
+h1 em{font-style:normal;color:var(--yellow)}
+.sub{margin:12px 0 0;color:var(--dim);font-size:14px;line-height:1.8}
+.sub b{color:#cfe0ff;font-weight:600}
+.back{display:inline-block;margin-top:14px;color:var(--cyan);font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-decoration:none;border-bottom:1px dashed #3f6898;padding-bottom:3px}
+.back:hover{color:var(--yellow);border-color:#a98630}
+.wrap{max-width:860px;margin:0 auto;padding:20px 22px 30px}
+.panel{border:2px solid var(--line);background:var(--panel);padding:22px;box-shadow:6px 6px 0 #050913}
+.field{margin-bottom:18px}
+.lb{display:block;font-size:15px;font-weight:800;letter-spacing:.03em;margin-bottom:8px}
+.req{display:inline-block;font:700 10px/1 ui-monospace,Consolas,monospace;color:#ffb3cf;background:#3a1426;border:1px solid #7c3352;padding:3px 5px;margin-left:6px;vertical-align:2px}
+.opt{display:inline-block;font:600 10px/1 ui-monospace,Consolas,monospace;color:#8ea4cf;background:#131f3c;border:1px solid #2c4474;padding:3px 5px;margin-left:6px;vertical-align:2px}
+input[type=text],input[type=password],textarea{width:100%;background:#0a1226;border:2px solid #263a66;color:var(--ink);font:500 15px/1.6 inherit;font-family:inherit;padding:11px 12px;outline:none;border-radius:0}
+input[type=text]:focus,textarea:focus{border-color:#5f86d6;background:#0c1630}
+textarea{resize:vertical;min-height:96px}
+::placeholder{color:#566a92}
+.hint{margin-top:6px;color:#6d80aa;font-size:12px;line-height:1.6}
+.hint.row{display:flex;justify-content:space-between;gap:10px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kind{appearance:none;border:2px solid #2c4374;background:#0d1630;color:#b7c8ea;font:700 13px/1 inherit;font-family:inherit;padding:10px 12px;cursor:pointer}
+.kind:hover{border-color:#5f86d6}
+.kind.on{background:#2a2412;border-color:#c79a3a;color:var(--yellow);box-shadow:0 0 0 2px rgba(255,209,102,.14)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+.submit-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px}
+.send{appearance:none;border:2px solid #c79a3a;background:var(--yellow);color:#16223c;font:900 16px/1 inherit;font-family:inherit;letter-spacing:.06em;padding:13px 24px;cursor:pointer;box-shadow:5px 5px 0 #050913}
+.send:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 #050913}
+.send:active{transform:translate(1px,1px);box-shadow:3px 3px 0 #050913}
+.send[disabled]{opacity:.55;cursor:wait;transform:none;box-shadow:3px 3px 0 #050913}
+.status{font-size:13px;line-height:1.5;color:#ffb3cf}
+.status.ok{color:#9fe8b0}
+.fine{margin:14px 0 0;color:#63769f;font-size:12px;line-height:1.7}
+.done{text-align:center;padding:40px 22px}
+.done .big{font-size:52px;line-height:1}
+.done h2{margin:14px 0 6px;font-size:24px;letter-spacing:.04em}
+.done p{margin:6px auto;max-width:520px;color:var(--dim);font-size:14px;line-height:1.8}
+.done .no{display:inline-block;margin-top:8px;font:700 13px/1 ui-monospace,Consolas,monospace;color:var(--yellow);background:#201a0d;border:1px solid #8a6a2a;padding:8px 12px}
+.done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.btn{appearance:none;border:2px solid var(--line2);background:#101a34;color:var(--ink);padding:10px 16px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#1a2b52;border-color:#6085cf}
+.btn.pri{background:var(--yellow);border-color:#c79a3a;color:#16223c}
+.wm{max-width:860px;margin:0 auto;padding:0 24px 54px;text-align:center;color:#5f739e;font:700 12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.36em;text-indent:.36em;user-select:none;-webkit-user-select:none}
+.wm::before,.wm::after{content:"·";margin:0 10px;color:#33477a;letter-spacing:0}
+@media (max-width:640px){.two{grid-template-columns:1fr}.panel{padding:16px}.hero{padding:26px 16px 2px}.wrap{padding:14px 14px 24px}.wm{padding-bottom:40px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">NANCHANG · PIXEL SCENE PACK · IDEA BOX</p>
+  <h1>想让<em>像素南昌</em>加点什么？</h1>
+  <p class="sub">想加的建筑、想看的特写镜头、想改的细节，都可以投到这里。<b>不用登录、不用注册</b>，填完直接提交；投稿会进入「像素南昌」的投稿箱，作者 <b>1梦0</b> 能看到，被采纳的想法会出现在后续的场景更新里。</p>
+  <a class="back" href="./index.html">← 返回像素南昌 19 景</a>
+</header>
+
+<main class="wrap">
+  <form id="f" class="panel" novalidate>
+    <div class="field">
+      <label class="lb" for="title">想让哪个建筑 / 场景出场？<span class="req">必填</span></label>
+      <input type="text" id="title" maxlength="60" autocomplete="off" placeholder="例：南昌西站 / 瑶湖 / 佑民寺 / 江西省博物馆 / 师大南路夜市…">
+      <div class="hint">写地名或建筑名就行，最多 60 字。</div>
+    </div>
+
+    <div class="field">
+      <label class="lb">投稿类型</label>
+      <div class="kinds" id="kinds" role="radiogroup" aria-label="投稿类型">
+        <button type="button" class="kind on" data-v="建筑场景">🏛 新建筑 / 新场景</button>
+        <button type="button" class="kind" data-v="特写镜头">🔍 特写镜头</button>
+        <button type="button" class="kind" data-v="细节改进">🛠 现有场景改进</button>
+        <button type="button" class="kind" data-v="其他">✨ 其他想法</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lb" for="detail">具体想加什么？<span class="req">必填</span></label>
+      <textarea id="detail" maxlength="1500" rows="5" placeholder="它长什么样、有什么特征、希望出现在什么位置/什么时段（白天还是夜景）、有没有必须还原的细节……&#10;例：想要南昌西站——菱形玻璃穹顶、站前广场和地铁口，夜晚穹顶亮蓝灯，旁边有出租车通道。"></textarea>
+      <div class="hint row"><span>描述越具体，越容易被画进场景里。</span><span id="detailCnt">0 / 1500</span></div>
+    </div>
+
+    <div class="field">
+      <label class="lb" for="refs">参考图 / 资料链接 <span class="opt">选填</span></label>
+      <textarea id="refs" maxlength="1200" rows="3" placeholder="一行一个网址（小红书 / 百度百科 / 地图街景都行）；也可以直接写「去搜 XX 北广场的夜景照片」。"></textarea>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lb" for="nickname">你的昵称 <span class="opt">选填</span></label>
+        <input type="text" id="nickname" maxlength="24" autocomplete="off" placeholder="不填就署名「热心网友」">
+      </div>
+      <div class="field">
+        <label class="lb" for="contact">联系方式 <span class="opt">选填 · 仅作者可见</span></label>
+        <input type="text" id="contact" maxlength="60" autocomplete="off" placeholder="QQ / 微信 / 邮箱，方便作者追问细节">
+      </div>
+    </div>
+
+    <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="submit-row">
+      <button type="submit" id="send" class="send">✍️ 提交投稿</button>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="fine">请只投与南昌建筑 / 场景相关的想法；同一内容别重复刷。投稿内容（除联系方式外）作者可见，联系方式仅用于追问细节。</p>
+  </form>
+
+  <section id="done" class="panel done" hidden>
+    <div class="big">🎉</div>
+    <h2>投稿成功！</h2>
+    <p>你的想法已经放进投稿箱，作者 1梦0 打开「投稿箱」就能看到。</p>
+    <div class="no" id="doneNo">投稿编号 #—</div>
+    <div class="row">
+      <button type="button" class="btn pri" id="again">✍️ 再投一条</button>
+      <a class="btn" href="./index.html">← 回像素南昌 19 景</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wm" aria-label="作者水印">1梦0制作</footer>
+
+<script>
+(function(){
+  var FN_URL = "https://ep-0jna7pn36b9bvy1rkfhs4gq3ep.ep.tianacloud.com";
+  var FN_TOKEN = "tia_1KIfzCV8P2cwiAZiOGg8CCGl8lKQxcR3ki-6SfLY4jnE";
+  var kind = "建筑场景";
+  var f = document.getElementById('f'), done = document.getElementById('done');
+  var statusEl = document.getElementById('status'), sendBtn = document.getElementById('send');
+  var detail = document.getElementById('detail'), detailCnt = document.getElementById('detailCnt');
+
+  document.getElementById('kinds').addEventListener('click', function(e){
+    var b = e.target.closest('.kind'); if(!b) return;
+    [].forEach.call(document.querySelectorAll('.kind'), function(x){ x.classList.toggle('on', x === b); });
+    kind = b.getAttribute('data-v');
+  });
+  detail.addEventListener('input', function(){ detailCnt.textContent = detail.value.length + ' / 1500'; });
+
+  function setStatus(msg, ok){ statusEl.textContent = msg || ''; statusEl.className = 'status' + (ok ? ' ok' : ''); }
+
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var title = document.getElementById('title').value.trim();
+    var dt = detail.value.trim();
+    if(!title){ setStatus('先填一下想加的建筑 / 场景名称吧'); document.getElementById('title').focus(); return; }
+    if(dt.length < 4){ setStatus('再多写一点：想加什么、长什么样、放在哪里'); detail.focus(); return; }
+    var body = {
+      kind: kind,
+      title: title,
+      detail: dt,
+      refs: document.getElementById('refs').value.trim(),
+      nickname: document.getElementById('nickname').value.trim(),
+      contact: document.getElementById('contact').value.trim(),
+      website: document.getElementById('website').value
+    };
+    sendBtn.disabled = true; sendBtn.textContent = '正在提交…'; setStatus('');
+    fetch(FN_URL + '/api/submit', {
+      method: 'POST',
+      credentials: 'omit',
+      headers: { 'Authorization': 'Bearer ' + FN_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(d){ return { ok: res.ok, status: res.status, d: d }; });
+    }).then(function(r){
+      if(r.ok && r.d && r.d.ok){
+        document.getElementById('doneNo').textContent = '投稿编号 #' + r.d.id + ' · ' + new Date().toLocaleString('zh-CN', {hour12:false});
+        f.hidden = true; done.hidden = false;
+        window.scrollTo(0, 0);
+      } else {
+        setStatus((r.d && r.d.error) || ('提交失败（' + r.status + '），请稍后再试'));
+      }
+    }).catch(function(){
+      setStatus('网络开小差了，检查网络后再点一次提交');
+    }).then(function(){
+      sendBtn.disabled = false; sendBtn.textContent = '✍️ 提交投稿';
+    });
+  });
+
+  document.getElementById('again').addEventListener('click', function(){
+    f.reset(); detailCnt.textContent = '0 / 1500';
+    kind = '建筑场景';
+    [].forEach.call(document.querySelectorAll('.kind'), function(x){ x.classList.toggle('on', x.getAttribute('data-v') === kind); });
+    done.hidden = true; f.hidden = false; setStatus('');
+    document.getElementById('title').focus();
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
