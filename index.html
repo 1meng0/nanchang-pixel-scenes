@@ -101,35 +101,6 @@ h1 em{font-style:normal;color:var(--yellow)}
 .cta:active{transform:translate(1px,1px);box-shadow:3px 3px 0 #050913}
 .cta-note{color:#8fa2c8;font-size:12px;line-height:1.6}
 @media (max-width:900px){.cta-row{margin-top:14px}.cta{font-size:13px;padding:10px 14px}}
-/* ===== 时间轴（全局时钟） ===== */
-.tl{position:fixed;left:14px;right:308px;bottom:14px;z-index:132;display:flex;align-items:center;gap:10px;padding:7px 12px 7px 9px;background:rgba(7,11,22,.93);border:2px solid var(--line2);box-shadow:6px 6px 0 #050913;backdrop-filter:blur(4px)}
-.tl-play{width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0;font-size:15px;background:#0d1630}
-.tl.paused .tl-play{background:#2a2412;border-color:#c79a3a;color:var(--yellow)}
-.tl-main{flex:1;min-width:0}
-.tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px}
-.tl-k{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--cyan);white-space:nowrap}
-.tl-k i{font-style:normal;font-weight:600;color:#667ba8;letter-spacing:.04em;margin-left:8px}
-.tl-read{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:var(--yellow);white-space:nowrap}
-.tl.scrubbing .tl-read{color:#fff3c9}
-.tl-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:none}
-.tl-range:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
-.tl-range::-webkit-slider-runnable-track{box-sizing:border-box;height:10px;border:2px solid #2c4270;background:linear-gradient(90deg,#ffd166 0%,#ffd166 var(--p,0%),#14203c var(--p,0%),#14203c 100%)}
-.tl-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-8px;background:var(--yellow);border:2px solid #0b1224;border-radius:0;box-shadow:0 0 0 2px rgba(255,209,102,.35)}
-.tl-range:active::-webkit-slider-thumb{background:#fff3c9;box-shadow:0 0 0 3px rgba(255,209,102,.55)}
-.tl-range::-moz-range-track{height:10px;border:2px solid #2c4270;background:#14203c}
-.tl-range::-moz-range-progress{height:6px;background:#ffd166}
-.tl-range::-moz-range-thumb{width:12px;height:20px;background:var(--yellow);border:2px solid #0b1224;border-radius:0}
-/* 给底部时间轴留出空间，避免遮住水印与灯箱按钮 */
-.wm{padding-bottom:104px}
-.lightbox{padding:14px 14px 92px}
-@media (max-width:900px){
-  .tl{left:10px;right:10px;bottom:72px;padding:6px 10px 6px 8px;gap:8px}
-  .tl-play{width:36px;height:36px;font-size:14px}
-  .tl-head{margin-bottom:3px}
-  .tl-k i{display:none}
-  .wm{padding-bottom:168px}
-  .lightbox{padding:10px 10px 158px}
-}
 </style>
 </head>
 <body>
@@ -153,7 +124,7 @@ h1 em{font-style:normal;color:var(--yellow)}
 </header>
 <main>
   <section id="grid" class="grid" aria-label="像素场景列表"></section>
-  <p class="foot"><b>玩法：</b>底部 <b>时间轴</b> 可拖动查看任意时刻（松手无缝续播）· <b>空格</b> 播放 / 暂停 · 点击任一场景进入放大视图 · 滚轮 / 双指缩放 · 拖拽平移 · 双击复位 · <b>放大镜</b> 可贴着指针看像素细节 · <b>← →</b> 切换 · <b>ESC</b> 关闭 · <b>M</b> 音效开关 · <b>C</b> 人群开关。右下角 <b>音效</b> 打开后：画廊里鼠标悬停卡片即响起该场景的专属环境声，灯箱内播放当前场景；<b>人群</b> 打开后：14 个场景叠加可动的像素行人（广场游客、夜市食客、江岸漫步者、甲板上的小游客…），关闭即恢复纯建筑画面。<br><b>特写镜头库（14–19）：</b>14 纪念塔近景（石雕军旗 / 汉阳造步枪）· 15 八一大桥（H 形桥塔 / 桥墩）· 16 南昌之星太空舱 · 17 滕王阁观景台 · 18 秋水广场喷泉近景 · 19 绳金塔夜市灯巷。<br><b>纯南昌 19 景：</b>01 八一广场 · 02 大士院 · 03 万寿宫 · 04 赣江 · 05 秋水广场 · 06 滕王阁 · 07 南昌之星 · 08 绳金塔 · 09 绳金塔夜市 · 10 绿地双子塔 · 11 八一起义纪念馆 · 12 融创茂 · 13 南昌舰主题园 + 6 个特写镜头。</p>
+  <p class="foot"><b>玩法：</b>点击任一场景进入放大视图 · 滚轮 / 双指缩放 · 拖拽平移 · 双击复位 · <b>放大镜</b> 可贴着指针看像素细节 · <b>← →</b> 切换 · <b>ESC</b> 关闭 · <b>M</b> 音效开关 · <b>C</b> 人群开关。右下角 <b>音效</b> 打开后：画廊里鼠标悬停卡片即响起该场景的专属环境声，灯箱内播放当前场景；<b>人群</b> 打开后：14 个场景叠加可动的像素行人（广场游客、夜市食客、江岸漫步者、甲板上的小游客…），关闭即恢复纯建筑画面。<br><b>特写镜头库（14–19）：</b>14 纪念塔近景（石雕军旗 / 汉阳造步枪）· 15 八一大桥（H 形桥塔 / 桥墩）· 16 南昌之星太空舱 · 17 滕王阁观景台 · 18 秋水广场喷泉近景 · 19 绳金塔夜市灯巷。<br><b>纯南昌 19 景：</b>01 八一广场 · 02 大士院 · 03 万寿宫 · 04 赣江 · 05 秋水广场 · 06 滕王阁 · 07 南昌之星 · 08 绳金塔 · 09 绳金塔夜市 · 10 绿地双子塔 · 11 八一起义纪念馆 · 12 融创茂 · 13 南昌舰主题园 + 6 个特写镜头。</p>
 </main>
 <footer class="wm" aria-label="作者水印">1梦0制作</footer>
 
@@ -161,15 +132,6 @@ h1 em{font-style:normal;color:var(--yellow)}
   <button class="btn sw" id="swSound" type="button" aria-pressed="false" title="开关场景音效（M）">🔇 音效 · 关</button>
   <button class="btn sw alt" id="swCrowd" type="button" aria-pressed="false" title="开关人群层（C）">👥 人群 · 关</button>
 </div>
-
-<div class="tl" id="timeline" role="group" aria-label="动画时间轴">
-  <button class="btn tl-play" id="tlPlay" type="button" aria-pressed="true" title="暂停 / 播放（空格）">⏸</button>
-  <div class="tl-main">
-    <div class="tl-head"><span class="tl-k">TIMELINE · 时间轴<i>拖动查看任意时刻 · 松手无缝续播</i></span><span class="tl-read" id="tlRead">00:00.00 / 01:00</span></div>
-    <input class="tl-range" id="tlRange" type="range" min="0" max="60" step="0.01" value="0" aria-label="动画时间（秒），0 到 60 秒循环">
-  </div>
-</div>
-
 
 <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="像素场景放大预览">
   <div class="lb-wrap">
@@ -256,9 +218,7 @@ h1 em{font-style:normal;color:var(--yellow)}
     const code2=new TextDecoder('utf-8').decode(await gun(b2));
     const K='/*@@TAIL@@*/', ix=code2.indexOf(K);
     if(ix<0) throw new Error('bad delta');
-    const delta=code2.slice(0,ix);
-    // 时间轴版外壳脚本独立成 tail-v42.js（与离线单文件里的内联脚本同源），以后改版不用重打 9 个压缩分片
-    const tail=await getText('tail-v42.js');
+    const delta=code2.slice(0,ix), tail=code2.slice(ix+K.length);
     const api=new Function(code1+'\n'+delta+'\n;return {SCENE_LIST,NCSound,NC_CROWD,scenePaint};')();
     const arr=api.SCENE_LIST;
     if(arr.length===19){ const n3=arr.splice(16,3); arr.splice(10,0,n3[0],n3[1],n3[2]); }
